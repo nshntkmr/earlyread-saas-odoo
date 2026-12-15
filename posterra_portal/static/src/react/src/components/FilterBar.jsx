@@ -557,6 +557,13 @@ export default function FilterBar({ headerBadges = [] }) {
   }
 
   // ── Filter bar (only filter_bar filters) ───────────────────────────────
+  // Apply / Clear All: always shown UNLESS the page opts in
+  // (page.hide_filter_bar_buttons → config key present only when on) AND every
+  // bar filter is 'immediate' — such a bar applies on every change, so the
+  // buttons do nothing. A manual bar filter keeps them, so it can be applied.
+  // Pages without the option are unchanged.
+  const barHasManual = barFilters.some(f => f.apply_behavior !== 'immediate')
+  const barShowsApply = !config.hide_filter_bar_buttons || barHasManual
   const bar = barFilters.length > 0 ? (
     <div className="pv-ctx-filter-bar">
       {barFilters.map(filter => {
@@ -570,12 +577,14 @@ export default function FilterBar({ headerBadges = [] }) {
           </div>
         )
       })}
-      <div className="pv-ctx-filter-group pv-ctx-apply-group">
-        <button type="button" className="btn btn-primary pv-ctx-apply-btn"
-                id="ctx-apply-btn" onClick={applyFilters}>Apply</button>
-        <button type="button" className="btn btn-outline-secondary pv-ctx-clear-btn"
-                id="ctx-clear-btn" onClick={handleClearAll}>Clear All</button>
-      </div>
+      {barShowsApply && (
+        <div className="pv-ctx-filter-group pv-ctx-apply-group">
+          <button type="button" className="btn btn-primary pv-ctx-apply-btn"
+                  id="ctx-apply-btn" onClick={applyFilters}>Apply</button>
+          <button type="button" className="btn btn-outline-secondary pv-ctx-clear-btn"
+                  id="ctx-clear-btn" onClick={handleClearAll}>Clear All</button>
+        </div>
+      )}
     </div>
   ) : null
 
@@ -618,7 +627,7 @@ export default function FilterBar({ headerBadges = [] }) {
   // ── Tab filter slot (Phase T) ───────────────────────────────────────────
   // Same pending/apply/cascade engine as the bar; only PLACEMENT differs.
   // Apply renders here only when a manual tab filter exists AND the main
-  // bar is absent — the "Apply renders EXACTLY ONCE" principle.
+  // bar shows no Apply of its own — the "Apply renders EXACTLY ONCE" principle.
   const tabHasManual = tabFilters.some(f => f.apply_behavior !== 'immediate')
   const tabItems = tabFilters.length > 0 ? (
     <div className="pv-tab-ctx-filter-bar">
@@ -633,7 +642,7 @@ export default function FilterBar({ headerBadges = [] }) {
           </div>
         )
       })}
-      {tabHasManual && !bar && (
+      {tabHasManual && !(bar && barShowsApply) && (
         <div className="pv-ctx-filter-group pv-ctx-apply-group">
           <button type="button" className="btn btn-sm btn-primary"
                   onClick={applyFilters}>Apply</button>

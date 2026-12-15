@@ -118,6 +118,15 @@ class DashboardPage(models.Model):
     help_text = fields.Text(string='Help Text',
         help='Tooltip shown via info icon next to the page title')
 
+    # ── Filter bar buttons (opt-in; off by default → zero change) ─────────
+    hide_filter_bar_buttons = fields.Boolean(
+        string='Hide Apply / Clear All', default=False,
+        help='Hides the Apply and Clear All buttons in the filter bar. Takes '
+             'effect only when EVERY filter in the filter bar has Apply '
+             'Behavior = Immediate (each change applies at once, so the '
+             'buttons do nothing). If any filter bar filter still waits for '
+             'Apply, the buttons stay so it can be applied.')
+
     # ── PDF export (config-driven; off by default → zero change) ──────────
     pdf_export_enabled = fields.Boolean(
         string='Enable PDF Export', default=False,
