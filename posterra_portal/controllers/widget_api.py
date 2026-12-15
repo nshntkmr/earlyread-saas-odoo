@@ -1781,6 +1781,13 @@ class PosterraWidgetAPI(http.Controller):
         snapshot = dict(current_values)
         changed_param = changed_filter.param_name or changed_filter.field_name
         snapshot[changed_param] = changed_value
+        # The values the client actually holds, captured BEFORE the pre-clear
+        # below blanks reset targets in ``snapshot``. A reset branch must
+        # report ``value_changed`` against THIS, not the pre-cleared snapshot:
+        # comparing against the snapshot made every reset read '' → '' →
+        # "unchanged", and the client (which applies ``new_value`` only when
+        # ``value_changed`` is true) kept the stale value selected.
+        original_values = dict(snapshot)
 
         # Pre-clear ALL reachable filters with resets_target=True, not just
         # direct targets.  In bidirectional/cyclic graphs, a filter reachable
@@ -1875,7 +1882,8 @@ class PosterraWidgetAPI(http.Controller):
                     value_changed = False
                     if edge['resets_target']:
                         new_value = ''
-                        value_changed = (new_value != old_value)
+                        value_changed = (
+                            new_value != original_values.get(target_param, ''))
                     elif old_value:
                         # search/hydrate key constraints on the filter RECORD
                         # (not the int id get_options' constraint_values uses).
@@ -1954,7 +1962,9 @@ class PosterraWidgetAPI(http.Controller):
                             new_value = ''
                     else:
                         new_value = ''
-                    value_changed = (new_value != old_value)
+                    # Against the client's value, not the pre-cleared snapshot.
+                    value_changed = (
+                        new_value != original_values.get(target_param, ''))
                 else:
                     # Keep value if still valid
                     if old_value and options:
