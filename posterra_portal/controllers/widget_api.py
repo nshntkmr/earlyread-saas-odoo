@@ -801,6 +801,7 @@ class PosterraWidgetAPI(http.Controller):
             'hha_selector':        hha_selector,
             # Same rule as portal._build_page_config_json: key only when enabled.
             **({'pdf_export': _pdf_export_config(page)} if page.pdf_export_enabled else {}),
+            **({'hide_filter_bar_buttons': True} if page.hide_filter_bar_buttons else {}),
         })
 
     # ------------------------------------------------------------------ #

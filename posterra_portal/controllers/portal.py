@@ -244,6 +244,10 @@ def _build_page_config_json(app, page, tabs, page_filters, filter_options,
         # PDF export: present ONLY when enabled, so every other page keeps a
         # byte-identical page_config.
         **({'pdf_export': _pdf_export_config(page)} if page.pdf_export_enabled else {}),
+        # Opt-in: key present ONLY when on, so every other page_config is
+        # byte-identical. FilterBar still keeps the buttons when any bar
+        # filter is manual.
+        **({'hide_filter_bar_buttons': True} if page.hide_filter_bar_buttons else {}),
     }, default=str)
 
 

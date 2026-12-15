@@ -111,6 +111,7 @@ class DashboardPageTemplate(models.Model):
             'subtitle_accent_color': page.subtitle_accent_color or '',
             'footnote': page.footnote or '',
             'help_text': page.help_text or '',
+            'hide_filter_bar_buttons': bool(page.hide_filter_bar_buttons),
             # PDF export (plain scalars; restored with model defaults when absent)
             **{fld: getattr(page, fld) for fld in PAGE_PDF_FIELDS},
             'pdf_tab_keys': page.pdf_tab_ids.mapped('key'),
@@ -827,6 +828,8 @@ class DashboardPageTemplate(models.Model):
             'subtitle_accent_color': page_meta.get('subtitle_accent_color', ''),
             'footnote': page_meta.get('footnote', ''),
             'help_text': page_meta.get('help_text', ''),
+            # absent in older templates → False (the model default)
+            'hide_filter_bar_buttons': bool(page_meta.get('hide_filter_bar_buttons')),
             'is_active': True,
             # PDF export — keys absent in older templates → model defaults
             **{fld: page_meta[fld] for fld in PAGE_PDF_FIELDS if fld in page_meta},

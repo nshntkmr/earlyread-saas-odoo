@@ -145,6 +145,9 @@
                             </field>
                         </page>
                         <page string="Context Filters" name="filters">
+                            <group>
+                                <field name="hide_filter_bar_buttons"/>
+                            </group>
                             <field name="filter_ids">
                                 <list editable="bottom" string="Filters">
                                     <field name="sequence" widget="handle"/>
